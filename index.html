@@ -1,1 +1,67 @@
-
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonkinodrama</title>
+<style>
+body{margin:0 0 90px;background:#0d0b14;color:#fff;font-family:sans-serif}
+header,main{padding:14px}
+input{width:100%;box-sizing:border-box;padding:12px;border-radius:20px;border:0;background:#211d30;color:#fff;font-size:16px}
+button{border:0;border-radius:14px;padding:10px 14px;background:#211d30;color:#fff}
+button.on{background:#e8467c}
+#list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.p{aspect-ratio:2/3;border-radius:12px;background:linear-gradient(#4b2a6b,#e8467c) center/cover}
+small{color:#aaa}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:14px;background:#17131f}
+</style>
+</head>
+<body>
+<header>
+<h2>🎬 Bonkinodrama</h2>
+<input id="q" placeholder="Кино хайх..." oninput="show()">
+</header>
+<main>
+<div id="home">
+<button class="on" onclick="pick(this,'')">Бүгд</button>
+<button onclick="pick(this,'Монгол дуу')">Монгол дуу</button>
+<button onclick="pick(this,'Хадмал')">Хадмал</button>
+<div id="list"></div>
+</div>
+<div id="plan" hidden>
+<h3>Багц</h3>
+<p>1 сар: 8,000₮</p>
+<p>1 жил: 60,000₮</p>
+<p><small>Тун удахгүй</small></p>
+</div>
+</main>
+<nav>
+<button onclick="page(false)">⌂ Нүүр</button>
+<button onclick="page(true)">★ Багц</button>
+</nav>
+<script>
+// Киногоо энд нэмнэ. img: постерын файлын нэр
+const movies=[
+{name:"Кино 1",type:"Монгол дуу",img:""},
+{name:"Кино 2",type:"Хадмал",img:""},
+{name:"Кино 3",type:"Монгол дуу",img:""}
+];
+let type="";
+function show(){
+const s=q.value.toLowerCase();
+list.innerHTML=movies
+.filter(m=>(!type||m.type==type)&&m.name.toLowerCase().includes(s))
+.map(m=>`<div><div class="p" style="${m.img?`background-image:url('${m.img}')`:''}"></div><b>${m.name}</b><br><small>${m.type}</small></div>`)
+.join("");
+}
+function pick(b,t){
+type=t;
+document.querySelectorAll("#home button").forEach(x=>x.className="");
+b.className="on";
+show();
+}
+function page(p){home.hidden=p;plan.hidden=!p;}
+show();
+</script>
+</body>
+</html>
