@@ -1,67 +1,106 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bonkinodrama</title>
 <style>
-body{margin:0 0 90px;background:#0d0b14;color:#fff;font-family:sans-serif}
-header,main{padding:14px}
-input{width:100%;box-sizing:border-box;padding:12px;border-radius:20px;border:0;background:#211d30;color:#fff;font-size:16px}
-button{border:0;border-radius:14px;padding:10px 14px;background:#211d30;color:#fff}
-button.on{background:#e8467c}
-#list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.p{aspect-ratio:2/3;border-radius:12px;background:linear-gradient(#4b2a6b,#e8467c) center/cover}
-small{color:#aaa}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:14px;background:#17131f}
+:root{--bg:#07101f;--card:#101d36;--line:#22365e;--text:#eef4ff;--mute:#93a7cc;--gold:#2f7bff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding-bottom:110px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 16px;font-weight:600}
+button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+header{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--line)}
+input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px}
+header b{white-space:nowrap;color:var(--gold)}
+main{padding:16px 14px;max-width:1000px;margin:auto}
+h2{font-size:22px;margin-bottom:12px}
+.chips{display:flex;gap:8px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:16px 10px}
+.movie{background:none;border:0;padding:0;text-align:left;min-width:0}
+.poster{position:relative;aspect-ratio:2/3;border-radius:14px;border:1px solid var(--line);background:linear-gradient(#1d4ed8,#0b1a3a) center/cover}
+.poster span{position:absolute;font-size:12px;background:#000b;border-radius:8px;padding:3px 7px}
+.price{top:7px;left:7px;color:var(--gold)}
+.time{bottom:7px;right:7px}
+.movie p{margin-top:6px;font-size:14px}
+small{display:block;color:var(--mute);font-weight:400}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:6px}
+nav button{border:0;font-size:13px;padding:10px 12px}
+.box{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+dialog{margin:auto;width:min(92vw,360px);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:16px}
+dialog::backdrop{background:#000c}
+dialog .poster{width:60%;margin:0 auto 12px}
+dialog button{width:100%;margin-top:10px}
+header{flex-direction:column;align-items:stretch;border:0}
+header b{font-size:24px;color:#6ea8ff}
+input,button{border-radius:999px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.movie{position:relative;border-radius:10px;overflow:hidden}
+.poster{border-radius:10px}
+.movie p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:34px 10px 10px;background:linear-gradient(transparent,#030914 70%);font-size:16px}
+.time{top:7px;right:7px;bottom:auto}
+.price{background:var(--gold)!important;color:#fff}
+nav{left:0;right:0;bottom:0;border-radius:0;border-width:1px 0 0;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none}
+.box{border-radius:10px;border-left:4px solid var(--gold)}
+.hero{min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:8px;padding:18px;border-radius:14px;margin-bottom:22px;background:linear-gradient(160deg,#2f7bff,#0b1a3a 75%) center/cover}
+.hero h1{font-size:34px}
+.row{display:flex;gap:10px;overflow-x:auto;margin-bottom:22px;scrollbar-width:none}
+.row .movie{flex:0 0 140px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plans b{font-size:26px}
+.plans .best{border:2px solid var(--gold);background:#132a55}
 </style>
 </head>
 <body>
-<header>
-<h2>🎬 Bonkinodrama</h2>
-<input id="q" placeholder="Кино хайх..." oninput="show()">
-</header>
-<main>
-<div id="home">
-<button class="on" onclick="pick(this,'')">Бүгд</button>
-<button onclick="pick(this,'Монгол дуу')">Монгол дуу</button>
-<button onclick="pick(this,'Хадмал')">Хадмал</button>
-<div id="list"></div>
-</div>
-<div id="plan" hidden>
-<h3>Багц</h3>
-<p>1 сар: 8,000₮</p>
-<p>1 жил: 60,000₮</p>
-<p><small>Тун удахгүй</small></p>
-</div>
-</main>
-<nav>
-<button onclick="page(false)">⌂ Нүүр</button>
-<button onclick="page(true)">★ Багц</button>
-</nav>
+<header><b>▶ Bonkinodrama</b><input id="q" placeholder="Кино хайх..." aria-label="Кино хайх"></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
 <script>
-// Киногоо энд нэмнэ. img: постерын файлын нэр
+// Киногоо энд нэмнэ. poster: зургийн зам, жишээ нь "posters/1.jpg"
 const movies=[
-{name:"Кино 1",type:"Монгол дуу",img:""},
-{name:"Кино 2",type:"Хадмал",img:""},
-{name:"Кино 3",type:"Монгол дуу",img:""}
+ {title:"Кино 1",type:"Монгол дуу",price:4400,time:"1ц 35м",poster:"",about:"Киноны тайлбар."},
+ {title:"Кино 2",type:"Хадмал",price:4400,time:"1ц 35м",poster:"",about:"Киноны тайлбар."},
+ {title:"Кино 3",type:"Монгол дуу",price:4400,time:"1ц 35м",poster:"",about:"Киноны тайлбар."},
+ {title:"Кино 4",type:"Хадмал",price:4400,time:"1ц 35м",poster:"",about:"Киноны тайлбар."},
+ {title:"Кино 5",type:"Монгол дуу",price:4400,time:"1ц 35м",poster:"",about:"Киноны тайлбар."},
+ {title:"Кино 6",type:"Хадмал",price:4400,time:"1ц 35м",poster:"",about:"Киноны тайлбар."}
 ];
-let type="";
-function show(){
-const s=q.value.toLowerCase();
-list.innerHTML=movies
-.filter(m=>(!type||m.type==type)&&m.name.toLowerCase().includes(s))
-.map(m=>`<div><div class="p" style="${m.img?`background-image:url('${m.img}')`:''}"></div><b>${m.name}</b><br><small>${m.type}</small></div>`)
-.join("");
+const card=(m,i)=>`<button class="movie" data-movie="${i}">${poster(m)}<p>${m.title}<small>${m.type}</small></p></button>`;
+const row=(name,f)=>`<h2>${name}</h2><div class="row">${movies.map((m,i)=>f(m)?card(m,i):'').join('')}</div>`;
+const tabs={home:"⌂ Нүүр",all:"▦ Бүх кино",plan:"★ Багц",me:"☺ Миний"};
+let tab="home",type="Бүгд";
+const $=id=>document.getElementById(id);
+const poster=m=>`<div class="poster" style="${m.poster?`background-image:url('${m.poster}')`:''}"><span class="price">${m.price.toLocaleString('en')}₮</span><span class="time">${m.time}</span></div>`;
+
+function render(){
+  $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${v}</button>`).join('');
+  if(tab==='plan'){$('app').innerHTML=`<h2>Багцаа сонгоорой</h2><div class="plans"><div class="box">1 сар<b>8,000₮</b><small>Тун удахгүй</small></div><div class="box best">1 жил<b>60,000₮</b><small>36,000₮ хэмнэнэ</small><small>Тун удахгүй</small></div></div>`;return}
+  if(tab==='me'){$('app').innerHTML='<h2>Миний</h2><div class="box">Бүртгэл, нэвтрэлт удахгүй нээгдэнэ.</div>';return}
+  const q=$('q').value.toLowerCase();
+  if(tab==='home'&&!$('q').value){const m=movies[0];
+    $('app').innerHTML=`<section class="hero" style="${m.poster?`background-image:linear-gradient(transparent,#07101f),url('${m.poster}')`:''}"><h1>${m.title}</h1><p>${m.type}, ${m.time}</p><button class="on" data-movie="0">▶ Үзэх</button></section>`
+    +row('Шинэ кино',()=>true)+row('Монгол дуутай',m=>m.type==='Монгол дуу')+row('Хадмалтай',m=>m.type==='Хадмал');return}
+  const list=movies.map((m,i)=>[m,i]).filter(([m])=>(type==='Бүгд'||m.type===type)&&m.title.toLowerCase().includes(q));
+  $('app').innerHTML=`<h2>${tab==='home'?'Шинэ кино':'Бүх кино'} (${list.length})</h2>
+  <div class="chips">${['Бүгд','Монгол дуу','Хадмал'].map(t=>`<button data-type="${t}" class="${t===type?'on':''}">${t}</button>`).join('')}</div>
+  <div class="grid">${list.map(([m,i])=>card(m,i)).join('')||'Кино олдсонгүй. Өөр нэрээр хайгаарай.'}</div>`;
 }
-function pick(b,t){
-type=t;
-document.querySelectorAll("#home button").forEach(x=>x.className="");
-b.className="on";
-show();
-}
-function page(p){home.hidden=p;plan.hidden=!p;}
-show();
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.tab){tab=d.tab;render()}
+  if(d.type){type=d.type;render()}
+  if(d.movie){const m=movies[d.movie];
+    $('dlg').innerHTML=`${poster(m)}<h2>${m.title}</h2><p>${m.about}</p><button class="on" data-buy>Үзэх</button><button data-close>Хаах</button>`;
+    $('dlg').showModal()}
+  if('buy' in d)b.textContent='Төлбөрийн хэсэг удахгүй нээгдэнэ';
+  if('close' in d)$('dlg').close();
+});
+$('q').oninput=()=>{if(tab==='plan'||tab==='me')tab='all';render()};
+render();
 </script>
 </body>
 </html>
